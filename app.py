@@ -1,46 +1,70 @@
-from flask import Flask, redirect, url_for, session, request, render_template
+import os
+import time
+import logging
 import pickle
+from flask import Flask, redirect, url_for, session, request, render_template
 from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
-import time  # for delay
+from googleapiclient.errors import HttpError
 
+# -----------------------------
+# Setup
+# -----------------------------
 app = Flask(__name__)
-app.secret_key = "YOUR_SECRET_KEY"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "fallback_secret")
 
 SCOPES = ["https://www.googleapis.com/auth/youtube"]
-CLIENT_SECRETS_FILE = "client_secret.json"
+CLIENT_SECRETS_FILE = os.environ.get("CLIENT_SECRETS_FILE", "client_secret.json")
 
+# Logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# -----------------------------
+# Routes
+# -----------------------------
 @app.route("/")
 def index():
     return render_template("index.html")
 
+
 @app.route("/authorize")
 def authorize():
-    flow = Flow.from_client_secrets_file(
-        CLIENT_SECRETS_FILE,
-        scopes=SCOPES,
-        redirect_uri=url_for("oauth2callback", _external=True)
-    )
-    auth_url, state = flow.authorization_url(
-        access_type="offline",
-        include_granted_scopes="true"
-    )
-    session["state"] = state
-    return redirect(auth_url)
+    try:
+        flow = Flow.from_client_secrets_file(
+            CLIENT_SECRETS_FILE,
+            scopes=SCOPES,
+            redirect_uri=url_for("oauth2callback", _external=True)
+        )
+        auth_url, state = flow.authorization_url(
+            access_type="offline",
+            include_granted_scopes="true"
+        )
+        session["state"] = state
+        return redirect(auth_url)
+    except Exception as e:
+        logger.error(f"Authorization failed: {e}")
+        return f"Authorization failed: {e}"
+
 
 @app.route("/oauth2callback")
 def oauth2callback():
-    state = session["state"]
-    flow = Flow.from_client_secrets_file(
-        CLIENT_SECRETS_FILE,
-        scopes=SCOPES,
-        state=state,
-        redirect_uri=url_for("oauth2callback", _external=True)
-    )
-    flow.fetch_token(authorization_response=request.url)
-    creds = flow.credentials
-    session["credentials"] = pickle.dumps(creds)
-    return redirect(url_for("playlist_form"))
+    try:
+        state = session["state"]
+        flow = Flow.from_client_secrets_file(
+            CLIENT_SECRETS_FILE,
+            scopes=SCOPES,
+            state=state,
+            redirect_uri=url_for("oauth2callback", _external=True)
+        )
+        flow.fetch_token(authorization_response=request.url)
+        creds = flow.credentials
+        session["credentials"] = pickle.dumps(creds)
+        return redirect(url_for("playlist_form"))
+    except Exception as e:
+        logger.error(f"OAuth callback failed: {e}")
+        return f"OAuth callback failed: {e}"
+
 
 @app.route("/playlist", methods=["GET", "POST"])
 def playlist_form():
@@ -55,30 +79,35 @@ def playlist_form():
         songs_text = request.form.get("songs")
         songs = [s.strip() for s in songs_text.split("\n") if s.strip()]
 
-        # Create playlist
-        try:
-            playlist_req = youtube.playlists().insert(
-                part="snippet,status",
-                body={
-                    "snippet": {"title": playlist_name, "description": "Created via Flask App"},
-                    "status": {"privacyStatus": "public"}
-                }
-            ).execute()
-        except Exception as e:
-            return f"Failed to create playlist: {e}"
-
-        playlist_id = playlist_req["id"]
-        added = []
-
-        for song in songs:
+        # Create playlist with retry logic
+        playlist_id = None
+        for attempt in range(3):
             try:
-                # Search for the song
-                search_resp = youtube.search().list(q=song, part="id", type="video", maxResults=1).execute()
-                items = search_resp.get("items")
-                if items:
-                    video_id = items[0]["id"]["videoId"]
-                    # Add video to playlist
-                    try:
+                playlist_req = youtube.playlists().insert(
+                    part="snippet,status",
+                    body={
+                        "snippet": {"title": playlist_name, "description": "Created via Flask App"},
+                        "status": {"privacyStatus": "public"}
+                    }
+                ).execute()
+                playlist_id = playlist_req["id"]
+                break
+            except HttpError as e:
+                logger.warning(f"Attempt {attempt+1} failed to create playlist: {e}")
+                time.sleep(2)
+        if not playlist_id:
+            return "Failed to create playlist after 3 attempts."
+
+        added = []
+        for song in songs:
+            video_id = None
+            # Retry search and insert
+            for attempt in range(3):
+                try:
+                    search_resp = youtube.search().list(q=song, part="id", type="video", maxResults=1).execute()
+                    items = search_resp.get("items")
+                    if items:
+                        video_id = items[0]["id"]["videoId"]
                         youtube.playlistItems().insert(
                             part="snippet",
                             body={
@@ -88,22 +117,21 @@ def playlist_form():
                                 }
                             }
                         ).execute()
-                        added.append((song, video_id))
-                    except Exception as e2:
-                        print(f"Failed to add video '{song}': {e2}")
-                        added.append((song, None))
-                else:
-                    added.append((song, None))
-            except Exception as e:
-                print(f"Search failed for '{song}': {e}")
-                added.append((song, None))
-
-            time.sleep(1)  # small delay to prevent API overload
+                    break
+                except HttpError as e:
+                    logger.warning(f"Attempt {attempt+1} failed for song '{song}': {e}")
+                    time.sleep(2)
+            added.append((song, video_id))
+            time.sleep(1)  # small delay to avoid hitting API limits
 
         return render_template("result.html", playlist_id=playlist_id, added=added)
 
     return render_template("playlist_form.html")
 
 
+# -----------------------------
+# Run App (Production Ready)
+# -----------------------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
