@@ -35,6 +35,18 @@ logger = logging.getLogger(__name__)
 def index():
     return render_template("index.html")
 
+@app.route("/logout")
+def logout():
+    session.pop("credentials", None)
+    return redirect(url_for("index"))
+
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+@app.route("/terms")
+def terms():
+    return render_template("terms.html")
 
 @app.route("/authorize")
 def authorize():
