@@ -1,0 +1,28 @@
+{% extends "base.html" %} {% block content %}
+<div class="card">
+    <h2>✅ Playlist Created!</h2>
+    <p>
+        <a
+            href="https://www.youtube.com/playlist?list={{ playlist_id }}"
+            target="_blank"
+            class="btn"
+        >
+            Open Playlist on YouTube
+        </a>
+    </p>
+
+    <h3>Added Songs</h3>
+    <ul>
+        {% for song, vid in added %} {% if vid %}
+        <li>
+            {{ song }} —
+            <a href="https://www.youtube.com/watch?v={{ vid }}" target="_blank"
+                >Watch</a
+            >
+        </li>
+        {% else %}
+        <li>{{ song }} — Not found</li>
+        {% endif %} {% endfor %}
+    </ul>
+</div>
+{% endblock %}

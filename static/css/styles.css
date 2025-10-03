@@ -1,0 +1,133 @@
+/* === Global Styles === */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #121212;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+}
+
+/* === Container Card === */
+.card {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 30px 40px;
+    margin-top: 40px;
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 8px 20px rgba(255, 0, 0, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(255, 0, 0, 0.35);
+}
+
+h1,
+h2,
+h3 {
+    color: #ff4d4d;
+    margin-bottom: 20px;
+}
+
+/* === Form Styles === */
+form label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+form input[type="text"],
+form textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: none;
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    font-size: 16px;
+    outline: none;
+}
+
+form textarea {
+    resize: vertical;
+}
+
+/* === Buttons === */
+.btn {
+    margin-top: 1rem;
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(45deg, #ff1a1a, #ff4d4d);
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background 0.3s ease, transform 0.2s ease;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn:hover {
+    background: linear-gradient(45deg, #ff4d4d, #ff1a1a);
+    transform: scale(1.05);
+}
+
+/* === Lists === */
+ul {
+    list-style: none;
+    margin-top: 15px;
+}
+
+ul li {
+    padding: 10px;
+    background-color: #2a2a2a;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+ul li a {
+    color: #ff4d4d;
+    text-decoration: none;
+}
+
+ul li a:hover {
+    text-decoration: underline;
+}
+
+/* === Header & Footer === */
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 14px;
+    color: #888;
+}
+
+/* === Responsive === */
+@media (max-width: 640px) {
+    .card {
+        padding: 20px;
+        margin-top: 20px;
+    }
+}

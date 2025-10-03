@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Login with Google</h2>
+  <p>Authorize your YouTube account to create playlists automatically.</p>
+  <a href="{{ url_for('authorize') }}">
+    <button class="btn">Login with Google</button>
+  </a>
+</div>
+{% endblock %}

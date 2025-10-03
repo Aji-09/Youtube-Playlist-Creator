@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{% block title %}YT Playlist Maker{% endblock %}</title>
+        <link
+            rel="stylesheet"
+            href="{{ url_for('static', filename='css/styles.css') }}"
+        />
+    </head>
+    <body>
+        <div class="app">
+            <header>
+                <h1>🎵 YouTube Playlist Maker</h1>
+            </header>
+            <main>{% block content %}{% endblock %}</main>
+            <footer>Made with by <strong>Cjey Villanueva</strong></footer>
+        </div>
+        <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+    </body>
+</html>
