@@ -1,28 +1,23 @@
-{% extends "base.html" %} {% block content %}
-<div class="card">
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card center-card">
     <h2>✅ Playlist Created!</h2>
     <p>
-        <a
-            href="https://www.youtube.com/playlist?list={{ playlist_id }}"
-            target="_blank"
-            class="btn"
-        >
+        <a href="https://www.youtube.com/playlist?list={{ playlist_id }}" target="_blank" class="btn">
             Open Playlist on YouTube
         </a>
     </p>
 
     <h3>Added Songs</h3>
     <ul>
-        {% for song, vid in added %} {% if vid %}
-        <li>
-            {{ song }} —
-            <a href="https://www.youtube.com/watch?v={{ vid }}" target="_blank"
-                >Watch</a
-            >
-        </li>
-        {% else %}
-        <li>{{ song }} — Not found</li>
-        {% endif %} {% endfor %}
+        {% for song, vid in added %}
+            {% if vid %}
+                <li class="found">{{ song }} — <a href="https://www.youtube.com/watch?v={{ vid }}" target="_blank">Watch</a></li>
+            {% else %}
+                <li class="not-found">{{ song }} — Not found</li>
+            {% endif %}
+        {% endfor %}
     </ul>
 </div>
 {% endblock %}

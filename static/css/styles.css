@@ -33,6 +33,40 @@ body {
     box-shadow: 0 12px 25px rgba(255, 0, 0, 0.35);
 }
 
+.center-card {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* === Header & Footer === */
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header nav {
+    margin-top: 10px;
+}
+
+header nav a {
+    color: #ff4d4d;
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: bold;
+}
+
+header nav a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 14px;
+    color: #888;
+}
+
+/* === Headings === */
 h1,
 h2,
 h3 {
@@ -90,6 +124,7 @@ form textarea {
 ul {
     list-style: none;
     margin-top: 15px;
+    padding-left: 0;
 }
 
 ul li {
@@ -102,6 +137,15 @@ ul li {
     align-items: center;
 }
 
+/* Highlight found / not-found songs */
+ul li.found {
+    border-left: 4px solid #4caf50;
+}
+
+ul li.not-found {
+    border-left: 4px solid #f44336;
+}
+
 ul li a {
     color: #ff4d4d;
     text-decoration: none;
@@ -111,23 +155,25 @@ ul li a:hover {
     text-decoration: underline;
 }
 
-/* === Header & Footer === */
-header {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-footer {
-    text-align: center;
-    margin-top: 40px;
-    font-size: 14px;
-    color: #888;
-}
-
 /* === Responsive === */
 @media (max-width: 640px) {
     .card {
         padding: 20px;
         margin-top: 20px;
+    }
+
+    header nav {
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    header nav a {
+        color: #ff4d4d;
+        text-decoration: none;
+        margin: 0 10px;
+    }
+
+    header nav a:hover {
+        text-decoration: underline;
     }
 }
