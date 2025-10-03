@@ -11,10 +11,18 @@ from googleapiclient.errors import HttpError
 # Setup
 # -----------------------------
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "fallback_secret")
+
+# Load secrets from environment variables
+app.secret_key = os.environ.get("FLASK_SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("FLASK_SECRET_KEY is not set!")
+
+# Path to client_secret.json (set as secret file in Render)
+CLIENT_SECRETS_FILE = os.environ.get("CLIENT_SECRETS_FILE")
+if not CLIENT_SECRETS_FILE or not os.path.exists(CLIENT_SECRETS_FILE):
+    raise RuntimeError("CLIENT_SECRETS_FILE environment variable is not set or file not found!")
 
 SCOPES = ["https://www.googleapis.com/auth/youtube"]
-CLIENT_SECRETS_FILE = os.environ.get("CLIENT_SECRETS_FILE", "client_secret.json")
 
 # Logging
 logging.basicConfig(level=logging.INFO)
@@ -50,7 +58,10 @@ def authorize():
 @app.route("/oauth2callback")
 def oauth2callback():
     try:
-        state = session["state"]
+        state = session.get("state")
+        if not state:
+            return "Session state missing. Start authorization again."
+
         flow = Flow.from_client_secrets_file(
             CLIENT_SECRETS_FILE,
             scopes=SCOPES,
@@ -79,7 +90,9 @@ def playlist_form():
         songs_text = request.form.get("songs")
         songs = [s.strip() for s in songs_text.split("\n") if s.strip()]
 
-        # Create playlist with retry logic
+        # -----------------------------
+        # Create playlist with retries
+        # -----------------------------
         playlist_id = None
         for attempt in range(3):
             try:
@@ -98,10 +111,12 @@ def playlist_form():
         if not playlist_id:
             return "Failed to create playlist after 3 attempts."
 
+        # -----------------------------
+        # Add songs to playlist
+        # -----------------------------
         added = []
         for song in songs:
             video_id = None
-            # Retry search and insert
             for attempt in range(3):
                 try:
                     search_resp = youtube.search().list(q=song, part="id", type="video", maxResults=1).execute()
@@ -122,7 +137,7 @@ def playlist_form():
                     logger.warning(f"Attempt {attempt+1} failed for song '{song}': {e}")
                     time.sleep(2)
             added.append((song, video_id))
-            time.sleep(1)  # small delay to avoid hitting API limits
+            time.sleep(1)  # avoid hitting API limits
 
         return render_template("result.html", playlist_id=playlist_id, added=added)
 
